@@ -32,6 +32,19 @@ mode_name() {
   esac
 }
 
+read_config() {
+  awk 'NR == 2 && $1 == "#" && $2 == "nftables" && $3 ~ /^(normal|both|tcp|udp)$/ {
+    print $3, $4
+  }
+  NR == 2 { exit }' "$NFT_CONF" 2>/dev/null || true
+}
+
+forward_target() {
+  case "$1" in
+    both|"$2") printf '%s' "$3" ;;
+  esac
+}
+
 read_target() {
   local target route default=${1:+ [$1]}
   while read -rp "目标 IPv4 地址$default：" target; do
@@ -103,8 +116,39 @@ EOF
   printf '  }\n}\n'
 }
 
+clear_connections() {
+  local destinations=$1 ssh_ports=$2 protocol address error status
+  local -a filter
+  shift 2
+
+  for protocol in "$@"; do
+    filter=()
+    if [[ "$protocol" == tcp && ",${ssh_ports// /}," == *,443,* ]]; then
+      filter=(--dst-nat)
+    fi
+    while IFS= read -r address; do
+      [[ -n "$address" ]] || continue
+      if error=$(LC_ALL=C conntrack -D -f ipv4 -p "$protocol" --orig-dst "$address" \
+        --dport 443 "${filter[@]}" 2>&1 >/dev/null); then
+        continue
+      else
+        status=$?
+      fi
+      # conntrack 在零条匹配时返回 1。
+      if [[ "$status" == 1 && "$error" == conntrack\ v*": 0 flow entries have been deleted." &&
+            "$error" != *$'\n'* ]]; then
+        continue
+      fi
+      printf '清理 %s 的 %s 443 连接失败。\n%s\n' "$address" "${protocol^^}" "$error" >&2
+      return 1
+    done <<< "$destinations"
+  done
+}
+
 apply_rules() (
   local mode=$1 target=$2 ports ip_forward=1 previous_forward tables workdir
+  local previous_mode previous_target protocol previous_destination next_destination destinations=
+  local -a changed=() packages=()
   ports=$(detect_ssh_ports) || exit 1
   if [[ "$mode" =~ ^(both|tcp)$ && ",${ports// /}," == *,443,* ]]; then
     printf 'SSH 使用 TCP 443，请选择仅 UDP 转发或先更换 SSH 端口。\n' >&2
@@ -114,9 +158,26 @@ apply_rules() (
 
   exec 9>/run/lock/nftables-config.lock || exit 1
   flock -n 9 || { printf '正在应用规则，请稍候再试。\n' >&2; exit 1; }
-  if ! command -v nft >/dev/null; then
+
+  read -r previous_mode previous_target < <(read_config) || true
+  for protocol in tcp udp; do
+    previous_destination=$(forward_target "$previous_mode" "$protocol" "$previous_target")
+    next_destination=$(forward_target "$mode" "$protocol" "$target")
+    if [[ "$previous_destination" != "$next_destination" ]]; then
+      changed+=("$protocol")
+    fi
+  done
+  if (( ${#changed[@]} )); then
+    destinations=$(ip -o -4 route show table local type local |
+      awk '$1 == "local" && $2 !~ /^127\./ && !seen[$2]++ {print $2}') || exit 1
+    if [[ -n "$destinations" ]] && ! command -v conntrack >/dev/null; then
+      packages+=(conntrack)
+    fi
+  fi
+  command -v nft >/dev/null || packages+=(nftables)
+  if (( ${#packages[@]} )); then
     apt-get update &&
-      DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends nftables || exit 1
+      DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${packages[@]}" || exit 1
   fi
 
   workdir=$(mktemp -d "${NFT_CONF%/*}/.nftables.XXXXXX") || exit 1
@@ -139,6 +200,7 @@ apply_rules() (
   nft -f "$workdir/rules" || exit 1
 
   if { [[ "$ip_forward" == "$previous_forward" ]] || sysctl -qw "net.ipv4.ip_forward=$ip_forward"; } &&
+     clear_connections "$destinations" "$ports" "${changed[@]}" &&
      mv -fT -- "$workdir/forward" "$IP_FORWARD_CONF"; then
     if mv -fT -- "$workdir/rules" "$NFT_CONF"; then
       printf '已应用  %s\nSSH 端口  %s\n' "$(mode_name "$mode")" "$ports"
@@ -159,19 +221,17 @@ apply_rules() (
 )
 
 main_menu() {
-  local choice mode target label marker saved_mode saved_target
+  local choice mode target saved_mode saved_target
   (( EUID == 0 )) || { printf '请用 root 运行。\n' >&2; return 1; }
 
   while true; do
-    saved_target=
-    read -r marker label saved_mode saved_target < <(sed -n '2p' "$NFT_CONF" 2>/dev/null) || true
-    if [[ "$marker" == '#' && "$label" == nftables ]]; then
+    read -r saved_mode saved_target < <(read_config) || true
+    if [[ -n "$saved_mode" ]]; then
       printf '\n当前模式  %s\n' "$(mode_name "$saved_mode")"
       if [[ "$saved_mode" != normal && -n "$saved_target" ]]; then
         printf '转发目标  %s:443\n' "$saved_target"
       fi
     else
-      saved_target=
       printf '\nnftables\n'
     fi
     cat <<'MENU'
