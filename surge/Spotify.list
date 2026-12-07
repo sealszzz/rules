@@ -1,0 +1,21 @@
+# Spotify Core & Short Links
+DOMAIN-SUFFIX,spotify.com
+DOMAIN-SUFFIX,spoti.fi
+DOMAIN-SUFFIX,tospotify.com
+
+# Spotify CDN
+DOMAIN-SUFFIX,spotifycdn.com
+DOMAIN-SUFFIX,spotifycdn.net
+DOMAIN-SUFFIX,scdn.co
+DOMAIN-SUFFIX,pscdn.co
+
+# Anchor / Megaphone (Spotify Podcasts)
+DOMAIN-SUFFIX,anchor.fm
+DOMAIN-SUFFIX,pdst.fm
+DOMAIN-SUFFIX,pscrb.fm
+DOMAIN-SUFFIX,chrt.fm
+DOMAIN-SUFFIX,megaphone.fm
+DOMAIN-SUFFIX,megaphone.cloud
+
+# Fallback Keywords
+DOMAIN-KEYWORD,spotify

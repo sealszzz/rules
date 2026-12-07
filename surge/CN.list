@@ -1,0 +1,60 @@
+# BitTorrent / Download Tools
+DOMAIN-SUFFIX,bittorrent.com
+DOMAIN-SUFFIX,utorrent.com
+DOMAIN-SUFFIX,xunlei.com
+DOMAIN-SUFFIX,sandai.net
+DOMAIN,tracker.opentrackr.org
+
+# Tencent / WeChat
+DOMAIN-SUFFIX,qq.com
+DOMAIN-SUFFIX,gtimg.com
+DOMAIN-SUFFIX,wechat.com
+DOMAIN-SUFFIX,servicewechat.com
+DOMAIN-SUFFIX,weixinbridge.com
+DOMAIN-KEYWORD,wechat
+DOMAIN-KEYWORD,weixin
+
+# ByteDance / Douyin
+DOMAIN-SUFFIX,douyinvod.com
+DOMAIN-KEYWORD,douyin
+
+# Public DNS
+DOMAIN,dns.alidns.com
+DOMAIN,dns.pub
+DOMAIN-SUFFIX,dot.pub
+DOMAIN-SUFFIX,doh.pub
+IP-CIDR,223.5.5.5/32,no-resolve
+IP-CIDR,223.6.6.6/32,no-resolve
+IP-CIDR,119.29.29.29/32,no-resolve
+IP-CIDR6,2400:3200::1/128,no-resolve
+IP-CIDR6,2400:3200:baba::1/128,no-resolve
+IP-CIDR6,2402:4e00::/128,no-resolve
+IP-CIDR6,2402:4e00:1::/128,no-resolve
+
+# China & Direct Domains (.cn covered by DOMAIN-SUFFIX,cn)
+DOMAIN-SUFFIX,cn
+DOMAIN-SUFFIX,1888.com.mo
+DOMAIN-SUFFIX,ctcmo.com
+DOMAIN-SUFFIX,heytapmobi.com
+DOMAIN-SUFFIX,jd.com
+DOMAIN-SUFFIX,jddebug.com
+DOMAIN-SUFFIX,360.com
+DOMAIN-SUFFIX,1688.com
+DOMAIN-SUFFIX,so.com
+DOMAIN-SUFFIX,163.com
+DOMAIN-SUFFIX,baidu.com
+DOMAIN-SUFFIX,umeng.com
+DOMAIN-SUFFIX,cn-hongkong.log.aliyuncs.com
+DOMAIN-SUFFIX,accelerate.taiyulink.com
+DOMAIN-SUFFIX,txrjy.com
+DOMAIN-SUFFIX,cainiao.com
+DOMAIN-SUFFIX,api.immtel.co
+DOMAIN-SUFFIX,snapdrop.net
+DOMAIN,ifconfig.me
+DOMAIN-SUFFIX,api-flowercloud.com
+DOMAIN-SUFFIX,api.xmancdn.com
+DOMAIN-SUFFIX,api-huacloud.dev
+
+# Flyert
+DOMAIN-SUFFIX,flyert.com
+DOMAIN-SUFFIX,flyertrip.com
