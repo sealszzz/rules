@@ -1,8 +1,32 @@
-# Apple APNs (Push Only)
-DOMAIN-SUFFIX,identity.apple.com
+
+# Apple Push Notification Service (APNs)
 DOMAIN-SUFFIX,push.apple.com
 DOMAIN-SUFFIX,push-apple.com.akadns.net
 DOMAIN-SUFFIX,courier-push-apple.com.akadns.net
+DOMAIN-SUFFIX,identity.apple.com
+IP-CIDR,17.57.144.0/22,no-resolve
+IP-CIDR,17.188.20.0/23,no-resolve
+IP-CIDR,17.188.128.0/18,no-resolve
+IP-CIDR,17.249.0.0/16,no-resolve
+IP-CIDR,17.252.0.0/16,no-resolve
+
+# iCloud Core Storage & CloudKit Sync
+DOMAIN-SUFFIX,icloud.com
+DOMAIN-SUFFIX,icloud-content.com
+DOMAIN-SUFFIX,apple-cloudkit.com
+DOMAIN-SUFFIX,iwork.apple.com
+
+# Apple ID Authentication & Device Attestation
+DOMAIN-SUFFIX,idmsa.apple.com
+DOMAIN-SUFFIX,gsa.apple.com
+DOMAIN-SUFFIX,appleid.apple.com
+DOMAIN-SUFFIX,appleid.cdn-apple.com
+DOMAIN-SUFFIX,appattest.apple.com
+
+# iCloud Mail & Legacy Endpoints
+DOMAIN-SUFFIX,applemx-icloud.com
+DOMAIN-SUFFIX,me.com
+DOMAIN-SUFFIX,mac.com
 
 # International Public DNS
 DOMAIN-SUFFIX,cloudflare-dns.com
