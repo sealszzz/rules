@@ -1,4 +1,3 @@
-
 # Apple Push Notification Service (APNs)
 DOMAIN-SUFFIX,push.apple.com
 DOMAIN-WILDCARD,*push-apple.com.akadns.net
