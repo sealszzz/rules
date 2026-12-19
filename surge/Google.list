@@ -39,7 +39,7 @@ IP-CIDR6,2001:4860:4860::8888/128,no-resolve
 IP-CIDR6,2001:4860:4860::8844/128,no-resolve
 
 # Advertisement
-DOMAIN,ad.doubleclick.net
+DOMAIN-SUFFIX,doubleclick.net
 
 # Fallback Keywords
 DOMAIN-KEYWORD,youtube
